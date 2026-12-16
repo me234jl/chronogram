@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="preconnect" href="https://bgcimxyadtgubxzfhdrt.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="modulepreload" href="globe.js">
+<link rel="modulepreload" href="sky.js">
+<link rel="modulepreload" href="script.js">
+<meta charset="utf-8">
+<script>try{var t=localStorage.getItem('chronogram.theme');var d=t==='dark'||(t!=='light'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}</script>
+<meta name="theme-color" content="#f1f4f8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Chronogram: one moment a day, shared with the friends you choose.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chronogram">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Chronogram</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23b4bdca'/%3E%3Ccircle cx='16' cy='16' r='12' fill='%230a0e16'/%3E%3Cpath d='M16 16V6' stroke='%236fb0ff' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M16 16l5 4' stroke='%23eef2f8' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar" id="topbar" hidden>
+  <div class="topbar-inner">
+    <button type="button" class="brand" id="brandBtn">
+      <span class="logo" aria-hidden="true"><i></i></span>
+      <span class="brand-name">Chronogram</span>
+    </button>
+    <nav class="nav" aria-label="Sections">
+      <button type="button" class="tab" id="tabHome" aria-pressed="true">Home</button>
+      <button type="button" class="tab" id="tabMine" aria-pressed="false">Boards</button>
+      <button type="button" class="tab" id="tabCollabs" aria-pressed="false">Collabs</button>
+    </nav>
+    <div class="profile-slot">
+      <button type="button" class="icon-btn theme-btn" id="themeBtn" aria-label="Theme" title="Theme" data-pref="auto">
+        <svg class="i-auto" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <button type="button" class="icon-btn bell" id="bellBtn" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="notifPanel">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+        <span class="bell-badge" id="bellBadge" hidden></span>
+      </button>
+      <button type="button" class="icon-btn" id="profileBtn" aria-label="Edit your profile"></button>
+    </div>
+  </div>
+  <span class="day-marker" id="dayMarker" role="img" aria-label="How much of your day has passed"></span>
+</header>
+
+<div class="notif-panel" id="notifPanel" role="dialog" aria-label="Notifications" hidden>
+  <div class="notif-head">
+    <h2>Notifications</h2>
+    <button type="button" class="link-btn" id="notifReadAll">Mark all read</button>
+  </div>
+  <div class="notif-list" id="notifList"></div>
+</div>
+
+<main class="page">
+
+  <section id="authSection" class="auth-card">
+    <div class="auth-brand">
+      <span class="logo big" aria-hidden="true"><i></i></span>
+      <h1>Welcome to Chronogram</h1>
+      <p>One moment a day, shared with friends around the world.</p>
+    </div>
+    <h2 id="authHeading" class="auth-heading">Log in</h2>
+    <form id="authForm">
+      <input type="text" id="displayName" placeholder="Display name (shown to your friends)" maxlength="40" autocomplete="name" hidden>
+      <div class="handle-field" id="handleField" hidden>
+        <span class="handle-at" aria-hidden="true">@</span>
+        <input type="text" id="handleInput" placeholder="username" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="handleHint">
+      </div>
+      <p class="hint handle-hint" id="handleHint" hidden></p>
+      <input type="email" id="email" placeholder="Email" required autocomplete="email">
+      <input type="password" id="password" placeholder="Password (min 6 characters)" required minlength="6" autocomplete="current-password">
+      <p class="forgot-row" id="forgotRow"><button type="button" class="link-btn" id="forgotBtn">Forgot password?</button></p>
+      <button type="submit" id="authSubmit" class="btn primary block">Log in</button>
+      <p class="hint center consent" id="consentLine" hidden>By creating an account you agree to the <button type="button" class="link-btn inline" data-legal="terms">Terms</button> and <button type="button" class="link-btn inline" data-legal="privacy">Privacy Policy</button>.</p>
+    </form>
+    <p class="auth-toggle">
+      <span id="toggleText">No account yet?</span>
+      <a href="#" id="toggleLink">Register</a>
+    </p>
+    <p class="auth-about"><button type="button" class="link-btn" data-about>What is Chronogram?</button> · <button type="button" class="link-btn" data-legal="terms">Terms</button> · <button type="button" class="link-btn" data-legal="privacy">Privacy</button></p>
+    <p id="authMessage" class="error" role="status"></p>
+  </section>
+
+  <section id="appSection" hidden>
+
+    <div class="fw-wrap" id="fwWrap">
+      <div class="fw" id="friendsWidget">
+        <button type="button" class="fw-head" id="fwHead" aria-expanded="false" aria-controls="fwPanel">
+          <span class="fw-stack" id="fwStack"></span>
+          <span class="fw-label" id="fwLabel">Friends</span>
+        </button>
+        <div class="fw-panel" id="fwPanel">
+          <div class="fw-inner">
+            <div class="fw-grid" id="fwGrid"></div>
+            <button type="button" class="btn small fw-add" id="fwAdd">Find or add friends<span class="req-badge" id="fwBadge" hidden></span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="viewHome" class="col">
+      <section id="worldCard" class="world" aria-label="Around the world" hidden>
+        <header class="world-head">
+          <div>
+            <h2>Around the world</h2>
+            <span class="world-sub">Who’s in daylight right now</span>
+          </div>
+          <span id="worldNow" class="world-now"></span>
+        </header>
+        <div class="world-stage">
+          <button type="button" class="world-zoomout" id="worldZoomOut" hidden aria-label="Zoom back out"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M16.5 16.5L21 21"/></svg><span>Zoom out</span></button>
+          <canvas id="worldCanvas" role="img" aria-label="A globe showing where each friend is and whether it is day or night there"></canvas>
+        </div>
+        <ul id="worldList" class="world-list"></ul>
+        <p class="world-hint">Drag to turn the globe. Tap an area to zoom in, or tap a pin or a name to find someone.</p>
+      </section>
+
+      <section id="friendsCta" class="card friends-cta" hidden>
+        <h2>Add your first friends</h2>
+        <p>Chronogram is just for you and the people you choose. Only friends can see your moments.</p>
+        <button type="button" class="btn primary" id="friendsCtaBtn">Find friends</button>
+      </section>
+
+      <section id="nudgeCard" class="card nudge-card" hidden aria-live="polite"></section>
+
+      <section id="promptCard" class="prompt-card" hidden></section>
+
+      <form id="postForm" class="composer">
+        <h2>Post your moment for today</h2>
+        <p class="composer-sub">One picture, plus a song or link if you like. Once a day.</p>
+        <p class="now-stamp" id="nowStamp" aria-live="off"></p>
+
+        <div class="step"><span class="step-num">1</span><span class="step-title">Add a picture<span class="req" title="Required" aria-label="required">*</span></span></div>
+        <div id="picArea" class="pic-area" tabindex="0" aria-label="Picture: drop, paste or choose one">
+          <div id="picEmpty" class="pic-empty">
+            <p class="pic-tip"><strong>Paste a screenshot</strong> with <kbd>Ctrl</kbd>+<kbd>V</kbd> (<kbd>&#8984;</kbd>+<kbd>V</kbd> on Mac), or drop a picture here.</p>
+            <div class="pick-row">
+              <label class="btn file-btn">
+                <input type="file" id="imageFile" class="sr-only" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/bmp,image/heic,image/heif,.heic,.heif">
+                Upload
+              </label>
+              <button type="button" class="btn" id="cameraBtn">Take a photo</button>
+              <button type="button" class="btn" id="pasteBtn" hidden>Paste</button>
+            </div>
+            <input type="file" id="cameraFile" class="sr-only" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+          </div>
+          <div id="picPreview" class="pic-preview" hidden>
+            <img id="picImg" alt="Preview of your picture">
+            <button type="button" class="pic-clear" id="picClear" aria-label="Remove picture">&times;</button>
+          </div>
+        </div>
+        <p id="picHint" class="hint center"></p>
+
+        <div class="step">
+          <span class="step-num">2</span>
+          <span class="step-title" id="songStepTitle">Add a song</span><span class="opt">optional</span>
+          <button type="button" class="link-btn step-switch" id="kindSwitch">Share a social media link instead</button>
+        </div>
+        <div id="songBox">
+          <div class="search-wrap">
+            <input type="text" id="songSearch" placeholder="Search Spotify for a song" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="songResults" aria-autocomplete="list">
+            <div class="search-results" id="songResults" role="listbox" hidden></div>
+          </div>
+          <div id="preview" class="preview"></div>
+        </div>
+        <div id="videoBox" hidden>
+          <input type="text" id="videoUrl" placeholder="Paste a link: Instagram, TikTok, X, YouTube, any web page" autocomplete="off" inputmode="url">
+          <p id="videoHint" class="hint center"></p>
+          <div id="videoPreview" class="preview"></div>
+        </div>
+
+        <div class="step"><span class="step-num">3</span><span class="step-title">Add a caption<span class="req" title="Required" aria-label="required">*</span></span></div>
+        <div class="mention-wrap">
+          <input type="text" id="caption" placeholder="Write a caption. Type @ to tag a friend" maxlength="140" required autocomplete="off" role="combobox" aria-expanded="false" aria-controls="mentionList" aria-autocomplete="list">
+          <div class="mention-list" id="mentionList" role="listbox" hidden></div>
+        </div>
+        <button type="submit" id="postBtn" class="btn primary block">Post</button>
+        <p class="hint center">Your day starts and ends at midnight in your own time zone.</p>
+        <p id="postMessage" class="error center" role="status"></p>
+      </form>
+
+      <p id="feedNote" class="note" hidden></p>
+
+      <div id="feed" class="feed"></div>
+
+      <section id="dailyBoard" class="daily" aria-label="Daily board" hidden>
+        <header class="daily-head">
+          <button type="button" class="icon-btn daily-nav" id="dailyPrev" aria-label="Previous day">&lsaquo;</button>
+          <div class="daily-title">
+            <h2>Daily board</h2>
+            <span id="dailyDate"></span>
+          </div>
+          <button type="button" class="icon-btn daily-nav" id="dailyNext" aria-label="Next day">&rsaquo;</button>
+        </header>
+        <p id="dailyMeta" class="daily-meta"></p>
+        <div id="dailyPrompt" hidden></div>
+        <p id="dailyNote" class="note" hidden></p>
+        <div id="dailyGrid" class="daily-grid"></div>
+        <p id="dailyFoot" class="hint center"></p>
+      </section>
+
+      <section id="occasions" class="occasions" hidden aria-label="Notable days"></section>
+
+      <section id="streakCard" class="streak-card" hidden></section>
+
+      <section id="rewindCard" class="rewind card" hidden aria-label="Rewind"></section>
+    </div>
+
+    <div id="viewCollabs" class="col" hidden>
+      <div id="collabRoot"></div>
+    </div>
+
+    <div id="viewBoard" class="board-wrap" hidden>
+      <div id="boardBar" class="board-bar" hidden>
+        <div class="seg" role="group" aria-label="Which moments to show">
+          <button type="button" class="seg-btn on" data-mode="everyone" aria-pressed="true">Everyone</button>
+          <button type="button" class="seg-btn" data-mode="mine" aria-pressed="false">Mine only</button>
+        </div>
+        <div class="board-bar-right">
+          <label class="switch" title="Show your plans and trips on the calendar">
+            <input type="checkbox" id="eventsToggle" checked>
+            <span class="switch-ui" aria-hidden="true"></span>
+            <span class="switch-text">Events</span>
+          </label>
+          <button type="button" class="btn small primary" id="addEventBtn">+ Event</button>
+        </div>
+      </div>
+      <p id="boardBarNote" class="hint center" hidden></p>
+      <div id="boardHead" class="board-head"></div>
+      <p id="boardNote" class="note" hidden></p>
+      <div id="boardGrid" class="board-cal"></div>
+    </div>
+
+    <footer class="app-foot">
+      <button type="button" class="link-btn" data-about>About Chronogram</button> ·
+      <button type="button" class="link-btn" data-legal="terms">Terms</button> ·
+      <button type="button" class="link-btn" data-legal="privacy">Privacy</button> ·
+      <button type="button" class="link-btn" id="accountLink">Account</button>
+    </footer>
+  </section>
+</main>
+
+<dialog id="postDialog" aria-label="Post">
+  <div class="sheet">
+    <button type="button" class="sheet-close" id="dialogClose" aria-label="Close">&times;</button>
+    <div id="dialogEmbed" class="sheet-media"></div>
+    <h2 id="dialogTitle" class="sheet-title" hidden></h2>
+    <p id="dialogCaption" class="sheet-caption" hidden></p>
+    <div id="dialogAuthor" class="sheet-author"></div>
+    <div id="dialogPrompt" hidden></div>
+    <a id="dialogLink" class="btn small" href="#" target="_blank" rel="noopener">Open original</a>
+    <button type="button" class="btn small" id="dialogRemove" hidden>Remove from collab</button>
+    <div id="dialogSocial" class="social" hidden></div>
+  </div>
+</dialog>
+
+<dialog id="eventDialog" aria-label="Event">
+  <form id="eventForm" class="sheet">
+    <button type="button" class="sheet-close" id="eventClose" aria-label="Close">&times;</button>
+    <h2 class="sheet-heading" id="eventHeading">New event</h2>
+    <label class="field-label" for="eventTitle">What’s the plan?</label>
+    <input type="text" id="eventTitle" maxlength="80" placeholder="Japan trip, Dinner with Maya, Gig..." required autocomplete="off">
+    <div class="date-row">
+      <div>
+        <label class="field-label" for="eventStart">Starts</label>
+        <input type="date" id="eventStart" required>
+      </div>
+      <div>
+        <label class="field-label" for="eventEnd">Ends</label>
+        <input type="date" id="eventEnd" required>
+      </div>
+    </div>
+    <label class="field-label" for="eventBoard">Link to a collab moodboard (optional)</label>
+    <select id="eventBoard"><option value="">No moodboard</option></select>
+    <p id="eventShareHint" class="hint"></p>
+    <label class="field-label" for="eventNotes">Notes (optional)</label>
+    <textarea id="eventNotes" rows="3" maxlength="500" placeholder="Flights, hotels, ideas..."></textarea>
+    <p id="eventMessage" class="error" role="status"></p>
+    <div class="sheet-actions">
+      <span id="eventExtra" class="event-extra"></span>
+      <span class="spacer"></span>
+      <button type="submit" class="btn primary" id="eventSave">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dayDialog" aria-label="Day">
+  <div class="sheet">
+    <button type="button" class="sheet-close" id="dayClose" aria-label="Close">&times;</button>
+    <h2 class="sheet-heading" id="dayHeading"></h2>
+    <div id="dayPrompt" hidden></div>
+    <div id="dayEvents" class="day-events"></div>
+    <button type="button" class="btn small" id="dayAddEvent">+ Add an event</button>
+    <div id="dayPosts" class="day-stack"></div>
+    <p id="dayEmpty" class="note" hidden>Nothing here yet.</p>
+  </div>
+</dialog>
+
+<dialog id="aboutDialog" aria-label="About Chronogram">
+  <div class="sheet about">
+    <button type="button" class="sheet-close" id="aboutClose" aria-label="Close">&times;</button>
+    <span class="logo big" aria-hidden="true"><i></i></span>
+    <h2 class="sheet-heading">About Chronogram</h2>
+    <p class="about-lead">Chronogram is a small corner of the internet for staying close to the people you love, wherever in the world they are.</p>
+    <div class="about-points">
+      <section>
+        <h3>One moment a day</h3>
+        <p>Share a picture, a song and a few words. Keep up with each other’s everyday lives, one day at a time.</p>
+      </section>
+      <section>
+        <h3>Every time zone, at a glance</h3>
+        <p>See when each moment was posted in your friend’s own local time, with a world clock so you always know when it’s a good moment to say hello.</p>
+      </section>
+      <section>
+        <h3>Collabs for what you’re enjoying</h3>
+        <p>Start a shared board with friends for the music, films, art and links you’ve been loving lately, and build it together.</p>
+      </section>
+    </div>
+    <div class="sheet-actions">
+      <span class="spacer"></span>
+      <button type="button" class="btn primary" id="aboutDone">Got it</button>
+    </div>
+  </div>
+</dialog>
+
+<button type="button" class="feedback-fab" id="feedbackBtn" hidden>Feedback</button>
+<dialog id="feedbackDialog" aria-label="Send feedback">
+  <form id="feedbackForm" class="sheet">
+    <button type="button" class="sheet-close" id="feedbackClose" aria-label="Close">&times;</button>
+    <h2 class="sheet-heading">Send feedback</h2>
+    <p class="hint">Got an idea for Chronogram, or found something broken? Tell us.</p>
+    <div class="seg wide" role="group" aria-label="What kind of feedback">
+      <button type="button" class="seg-btn on" data-kind="idea" aria-pressed="true">Idea</button>
+      <button type="button" class="seg-btn" data-kind="bug" aria-pressed="false">Bug</button>
+      <button type="button" class="seg-btn" data-kind="other" aria-pressed="false">Other</button>
+    </div>
+    <textarea id="feedbackText" rows="5" maxlength="2000" placeholder="What would you like to see, or what went wrong?" required></textarea>
+    <p id="feedbackMessage" class="error" role="status"></p>
+    <div class="sheet-actions">
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="feedbackCancel">Cancel</button>
+      <button type="submit" class="btn primary" id="feedbackSend">Send</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="collabNewDialog" aria-label="New collab">
+  <form id="collabNewForm" class="sheet">
+    <button type="button" class="sheet-close" id="collabNewClose" aria-label="Close">&times;</button>
+    <h2 class="sheet-heading">New collab</h2>
+    <label class="field-label" for="collabName">Name</label>
+    <input type="text" id="collabName" maxlength="40" placeholder="Film nights, Summer playlist, Art inspo..." required>
+    <label class="field-label" for="collabDesc">What is it for? (optional)</label>
+    <textarea id="collabDesc" maxlength="140" rows="2" placeholder="A shared board for..."></textarea>
+    <span class="field-label">Add friends (optional)</span>
+    <div id="collabFriends" class="pick-list"></div>
+    <p id="collabNewMessage" class="error" role="status"></p>
+    <div class="sheet-actions">
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="collabNewCancel">Cancel</button>
+      <button type="submit" class="btn primary" id="collabNewSave">Create</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="itemDialog" aria-label="Add to collab">
+  <form id="itemForm" class="sheet">
+    <button type="button" class="sheet-close" id="itemClose" aria-label="Close">&times;</button>
+    <h2 class="sheet-heading">Add to this board</h2>
+    <div class="search-wrap">
+      <input type="text" id="itemSearch" placeholder="Search Spotify for a song" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="itemResults" aria-autocomplete="list">
+      <div class="search-results" id="itemResults" role="listbox" hidden></div>
+    </div>
+    <p class="or-divider" aria-hidden="true"><span>or paste a link</span></p>
+    <input type="text" id="itemUrl" placeholder="Paste a Spotify or YouTube link" autocomplete="off" inputmode="url">
+    <p class="or-divider" aria-hidden="true"><span>or</span></p>
+    <label class="btn file-btn block">
+      <input type="file" id="itemFile" class="sr-only" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/bmp,image/heic,image/heif,.heic,.heif">
+      Upload a picture
+    </label>
+    <p class="hint center">Tip: paste a screenshot with Ctrl+V (&#8984;+V on Mac).</p>
+    <p id="itemHint" class="hint"></p>
+    <div id="itemPreview" class="preview"></div>
+    <input type="text" id="itemCaption" maxlength="140" placeholder="Add a note (optional)" autocomplete="off">
+    <p id="itemMessage" class="error" role="status"></p>
+    <div class="sheet-actions">
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="itemCancel">Cancel</button>
+      <button type="submit" class="btn primary" id="itemSave">Add</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="inviteDialog" aria-label="Invite people">
+  <div class="sheet">
+    <button type="button" class="sheet-close" id="inviteClose" aria-label="Close">&times;</button>
+    <h2 class="sheet-heading" id="inviteTitle">Add friends</h2>
+    <div id="inviteList" class="pick-list"></div>
+    <button type="button" class="btn primary block" id="inviteSend" disabled>Add friends</button>
+    <p class="hint center">They get a notification and can accept with one tap.</p>
+    <h3 class="sheet-sub">In this collab</h3>
+    <div id="memberList" class="people-list"></div>
+  </div>
+</dialog>
+
+<dialog id="cameraDialog" aria-label="Take a photo">
+  <div class="sheet camera-sheet">
+    <button type="button" class="sheet-close" id="cameraClose" aria-label="Close">&times;</button>
+    <div class="camera-stage">
+      <video id="cameraVideo" autoplay playsinline muted></video>
+      <p id="cameraMsg" class="camera-msg" role="status">Starting camera...</p>
+    </div>
+    <div class="camera-actions">
+      <button type="button" class="btn small" id="cameraFlip" hidden>Flip camera</button>
+      <button type="button" class="shutter" id="cameraShutter" aria-label="Take photo" disabled></button>
+      <span class="camera-spacer"></span>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="legalDialog" class="legal" aria-label="Terms and privacy">
+  <div class="sheet">
+    <button type="button" class="sheet-close" id="legalClose" aria-label="Close">&times;</button>
+    <div class="seg legal-tabs" role="tablist">
+      <button type="button" class="seg-btn on" role="tab" data-doc="terms" aria-pressed="true">Terms</button>
+      <button type="button" class="seg-btn" role="tab" data-doc="privacy" aria-pressed="false">Privacy</button>
+    </div>
+    <article id="docTerms" class="legal-doc">
+      <h2>Terms of use</h2>
+      <p class="legal-date">Last updated 15 December 2026</p>
+      <p>Chronogram is a small, private space for sharing one picture a day with friends. By creating an account or using the site you agree to these terms. If you don’t agree, please don’t use it.</p>
+      <h3>Your account</h3>
+      <ul>
+        <li>You must be at least 13 years old, or older if your country sets a higher age for using services like this.</li>
+        <li>Keep your password safe. You’re responsible for what happens under your account.</li>
+        <li>Your @username is permanent. Your display name can change at any time.</li>
+        <li>One account per person, and please give a real email address so you can reset your password.</li>
+      </ul>
+      <h3>Your content</h3>
+      <ul>
+        <li>Your pictures, captions and links stay yours. You give Chronogram permission to store and display them to the friends you’ve chosen, and to the members of any collab board you add them to, so the site can work.</li>
+        <li>Only post things you have the right to share. Don’t post pictures of people who haven’t agreed to it, and don’t post anyone’s private information.</li>
+        <li>Songs and videos are shown through Spotify and YouTube embeds. Those services have their own terms.</li>
+      </ul>
+      <h3>How to behave</h3>
+      <ul>
+        <li>No harassment, hate, threats, sexual content involving minors, or anything illegal.</li>
+        <li>No spam, scraping, or attempts to break or overload the site.</li>
+        <li>Don’t send friend requests to people to bother them. If someone asks you to stop, stop.</li>
+      </ul>
+      <h3>Moderation and ending things</h3>
+      <ul>
+        <li>The site owner may remove content or accounts that break these terms.</li>
+        <li>You can ask for your account to be deleted at any time by contacting the site owner.</li>
+      </ul>
+      <h3>No guarantees</h3>
+      <p>Chronogram is provided as it is, by an individual and without a promise that it will always be available or free of mistakes. Keep your own copy of anything you can’t lose. To the extent the law allows, the site owner isn’t liable for losses from using the site.</p>
+      <h3>Changes and contact</h3>
+      <p>These terms may change. If they change in a big way, we’ll tell you on the site. Questions or complaints: <span data-contact>contact the site owner</span>.</p>
+    </article>
+    <article id="docPrivacy" class="legal-doc" hidden>
+      <h2>Privacy policy</h2>
+      <p class="legal-date">Last updated 15 December 2026</p>
+      <p>This explains what Chronogram stores about you, who can see it, and how to remove it. We don’t run ads, we don’t sell your data, and we don’t use tracking or analytics scripts.</p>
+      <h3>What we store</h3>
+      <ul>
+        <li><b>Account:</b> your email address and a password (stored scrambled by Supabase, never readable by us).</li>
+        <li><b>Profile:</b> username, display name, profile picture, short bio, time zone, and optionally your birthday (day and month only) and your city and that city’s map coordinates (never your street address).</li>
+        <li><b>Moments:</b> pictures (we resize them and remove their built-in location data), captions, the song or link you attach, and the date and time you posted.</li>
+        <li><b>Social:</b> your friends and friend requests, collab boards and items, events, notifications, which friends have viewed your moments, your short replies (visible to everyone who can see that moment or collab item), and any feedback you send us.</li>
+      </ul>
+      <h3>Who can see it</h3>
+      <ul>
+        <li>Your moments, birthday and city: you and your accepted friends only.</li>
+        <li>Your bio: your friends, people you have a pending friend request with, and people who share a collab board with you.</li>
+        <li>Whether you’re online right now: friends see a green ring while you have Chronogram open. You can turn this off in Account settings.</li>
+        <li>Your username, display name and profile picture: other signed-in people can find them when searching for a username, so friends can add you.</li>
+        <li>Pictures are stored at web addresses that are long and random. They aren’t listed anywhere, but anyone who has an exact picture link can open it, so don’t share links to other people’s pictures.</li>
+      </ul>
+      <h3>Services that help run the site</h3>
+      <ul>
+        <li><b>Supabase</b> stores accounts, data and pictures, and handles sign-in.</li>
+        <li><b>Spotify and YouTube</b> load when a moment includes a song or video. They may receive your IP address and set their own cookies when you play or view it.</li>
+        <li><b>Open-Meteo and BigDataCloud</b> are contacted only if you search for a city or use “Use my location” in your profile. They receive the text you typed or the rounded coordinates, and nothing else.</li>
+        <li><b>jsDelivr</b> (a code host) delivers a small photo-conversion tool only if you choose an iPhone HEIC picture in a browser that can’t read it. The picture itself is converted on your device and is not sent to jsDelivr.</li>
+        <li><b>Resend</b> delivers feedback messages you send to the site owner by email.</li>
+      </ul>
+      <h3>On your device</h3>
+      <p>The site keeps your sign-in session, your light or dark choice and your calendar settings in your browser’s storage. There are no advertising or tracking cookies.</p>
+      <h3>Your choices</h3>
+      <ul>
+        <li>Edit your profile, birthday and city at any time, or remove your city.</li>
+        <li>Remove a friend and they lose access to your moments straight away.</li>
+        <li>Delete your account yourself at any time from Account settings (or email us). This permanently removes your profile, moments, pictures, replies, friendships, notifications and boards you own.</li>
+        <li>For a copy of your data, or any other request, contact <span data-contact>the site owner</span>.</li>
+      </ul>
+      <h3>Keeping it safe</h3>
+      <p>Data is sent over encrypted connections and access is limited by database rules so people only see what they’re allowed to. No service is perfectly secure, so please use a strong, unique password.</p>
+      <h3>Changes</h3>
+      <p>If this policy changes in a meaningful way we’ll update the date above and let you know on the site.</p>
+    </article>
+  </div>
+</dialog>
+
+<dialog id="rewindDialog" aria-label="Rewind">
+  <div class="sheet">
+    <button type="button" class="sheet-close" id="rewindClose" aria-label="Close">&times;</button>
+    <div class="rw-eyebrow"><span class="clock-ic" aria-hidden="true"></span>Rewind · then and now</div>
+    <div id="rewindTabs" class="rw-tabs"></div>
+    <div id="rewindPair" class="rw-pair"></div>
+    <p id="rewindCaption" class="rw-cap"></p>
+    <p id="rewindTip" class="rw-tip"></p>
+    <button type="button" class="btn primary block" id="rewindPost">Post today’s moment</button>
+  </div>
+</dialog>
+
+<dialog id="accountDialog" aria-label="Account settings">
+  <div class="sheet">
+    <button type="button" class="sheet-close" id="accountClose" aria-label="Close">&times;</button>
+    <h2 class="sheet-heading">Account</h2>
+
+    <h3 class="acct-sub">Privacy</h3>
+    <label class="check-row"><input type="checkbox" id="rewindToggle" checked> <span>Show Rewind on Home (moments from this day in past years)</span></label>
+    <label class="check-row"><input type="checkbox" id="showOnline" checked> <span>Show friends a green ring when I’m online</span></label>
+
+    <h3 class="acct-sub">Email</h3>
+    <p class="hint" id="acctEmail"></p>
+    <form id="emailForm">
+      <input type="email" id="newEmail" placeholder="New email address" autocomplete="email" required>
+      <button type="submit" class="btn small" id="emailSave">Change email</button>
+      <p class="hint" id="emailMsg" role="status"></p>
+    </form>
+
+    <h3 class="acct-sub">Password</h3>
+    <form id="pwForm">
+      <input type="password" id="pwNew" placeholder="New password (min 6 characters)" minlength="6" autocomplete="new-password" required>
+      <input type="password" id="pwNew2" placeholder="Repeat new password" minlength="6" autocomplete="new-password" required>
+      <button type="submit" class="btn small" id="pwSave">Change password</button>
+      <p class="hint" id="pwMsg" role="status"></p>
+    </form>
+
+    <h3 class="acct-sub danger-sub">Delete account</h3>
+    <p class="hint">This permanently deletes your profile, moments, pictures, replies, friendships, boards you own and notifications. It can’t be undone.</p>
+    <form id="deleteForm">
+      <input type="text" id="deleteConfirm" placeholder="Type your username to confirm" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+      <button type="submit" class="btn small danger" id="deleteSave">Delete my account</button>
+      <p class="hint" id="deleteMsg" role="status"></p>
+    </form>
+
+    <p class="hint"><button type="button" class="link-btn inline" data-legal="terms">Terms</button> · <button type="button" class="link-btn inline" data-legal="privacy">Privacy</button></p>
+  </div>
+</dialog>
+
+<dialog id="recoveryDialog" aria-label="Choose a new password">
+  <form id="recoveryForm" class="sheet">
+    <h2 class="sheet-heading">Choose a new password</h2>
+    <input type="password" id="recNew" placeholder="New password (min 6 characters)" minlength="6" autocomplete="new-password" required>
+    <input type="password" id="recNew2" placeholder="Repeat new password" minlength="6" autocomplete="new-password" required>
+    <p class="error" id="recMsg" role="status"></p>
+    <div class="sheet-actions">
+      <span class="spacer"></span>
+      <button type="submit" class="btn primary" id="recSave">Save password</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="friendsDialog" aria-label="Friends">
+  <div class="sheet">
+    <button type="button" class="sheet-close" id="friendsClose" aria-label="Close">&times;</button>
+    <h2 class="sheet-heading">Friends</h2>
+    <p class="hint">Only friends can see each other’s moments and boards. Add someone by their @username.</p>
+    <div class="friend-search">
+      <div class="handle-field">
+        <span class="handle-at" aria-hidden="true">@</span>
+        <input type="search" id="friendQuery" placeholder="Search usernames" maxlength="21" autocomplete="off" autocapitalize="none" spellcheck="false">
+      </div>
+    </div>
+    <div class="friend-list" id="friendResults"></div>
+    <p class="error" id="friendsMessage" role="status"></p>
+    <div id="friendRequests"></div>
+    <div id="friendList"></div>
+    <div class="friend-invite">
+      <p class="hint">Or share your link:</p>
+      <div class="loc-row">
+        <input type="text" id="friendLink" readonly>
+        <button type="button" class="btn small" id="friendLinkCopy">Copy</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="profileDialog" aria-label="Edit profile">
+  <form id="profileForm" class="sheet">
+    <button type="button" class="sheet-close" id="profileClose" aria-label="Close">&times;</button>
+    <h2 class="sheet-heading">Edit profile</h2>
+
+    <div class="avatar-edit">
+      <div id="avatarPreview"></div>
+      <div class="avatar-actions">
+        <label class="btn small file-btn">
+          <input type="file" id="avatarFile" class="sr-only" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/bmp,image/heic,image/heif,.heic,.heif">
+          Change photo
+        </label>
+        <button type="button" class="btn small" id="avatarRemove">Remove</button>
+      </div>
+    </div>
+
+    <label class="field-label" for="profileName">Display name</label>
+    <input type="text" id="profileName" maxlength="40" required>
+    <p class="hint">Shown on your moments. You can change it any time.</p>
+
+    <label class="field-label" for="profileHandle">Username</label>
+    <div class="handle-field">
+      <span class="handle-at" aria-hidden="true">@</span>
+      <input type="text" id="profileHandle" readonly aria-describedby="profileHandleHint">
+    </div>
+    <p class="hint" id="profileHandleHint">Your username is your permanent ID for adding friends and @tagging. It can’t be changed.</p>
+
+    <label class="field-label" for="profileBio">About you</label>
+    <textarea id="profileBio" maxlength="120" rows="3" placeholder="A line or two about you"></textarea>
+
+    <label class="field-label" for="birthMonth">Birthday</label>
+    <div class="birth-row">
+      <select id="birthMonth" aria-label="Birthday month"></select>
+      <select id="birthDay" aria-label="Birthday day"></select>
+    </div>
+    <p class="hint">Friends see a cake on your board and a heads-up on Home. We only store the day and month.</p>
+
+    <label class="field-label" for="locQuery">Your city</label>
+    <p class="hint" id="locCurrent"></p>
+    <div class="loc-row">
+      <input type="search" id="locQuery" placeholder="Search for your city" maxlength="60" autocomplete="off" aria-controls="locResults">
+      <button type="button" class="btn small" id="locGps">Use my location</button>
+    </div>
+    <div class="loc-results" id="locResults" role="listbox" hidden></div>
+    <button type="button" class="link-btn" id="locClear" hidden>Remove my city</button>
+    <p class="hint">Only the city name and an approximate point (about 10 km) are saved, and only your friends can see it. It places your pin on the globe.</p>
+
+    <label class="field-label" for="themeSelect">Appearance</label>
+    <select id="themeSelect">
+      <option value="auto">Match my device</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+
+    <label class="field-label" for="profileTz">Time zone</label>
+    <label class="check"><input type="checkbox" id="tzAuto" checked> Set automatically from this device</label>
+    <select id="profileTz"></select>
+    <p class="hint" id="tzHint"></p>
+
+    <p class="hint"><button type="button" class="link-btn inline" id="profileAccountLink">Account settings: email and password</button></p>
+    <p id="profileMessage" class="error" role="status"></p>
+    <div class="sheet-actions">
+      <button type="button" class="link-btn" id="logoutBtn">Log out</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="profileCancel">Cancel</button>
+      <button type="submit" class="btn primary" id="profileSave">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div id="celebrate" class="celebrate" hidden role="status" aria-live="polite"></div>
+
+<div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>
